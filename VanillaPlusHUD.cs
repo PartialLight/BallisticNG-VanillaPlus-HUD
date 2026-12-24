@@ -1578,7 +1578,7 @@ namespace ClassLibrary1HUD
             Last_Attacker_Name = CustomComponents.GetById<Text>("LastAttackerName");
             Last_Attacker_Name.text = "";
             //Last_Attacker_Name.enabled = false;
-            Last_Attacker_Name.enabled = true;            
+            Last_Attacker_Name.enabled = true;
         }
 
         public override void Update()
