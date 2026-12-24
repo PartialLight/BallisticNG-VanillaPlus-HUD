@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
+using System.Text;
 using BallisticModding;
 using BallisticUnityTools.Placeholders;
 using BallisticUnityTools;
@@ -50,8 +51,6 @@ namespace ClassLibrary1HUD
             End_Beep = LoadWavFile((modPath + "/Audio/mpcountdownend.wav"));
 
             string TestPathString = Path.Combine(modPath, "config.ini");
-            INIParser ini = new INIParser();
-            ini.Open(TestPathString);
 
             VanillaPlusHUD = AssetBundle.LoadFromFile(Path.Combine(modPath, HudPath));
             CustomHudRegistry.RegisterMod(id);
@@ -69,6 +68,7 @@ namespace ClassLibrary1HUD
             CustomHudRegistry.RegisterSceneManager("Time Trial", id, new TimeTrialHudManager());
             CustomHudRegistry.RegisterSceneManager("Online Team Race", id, new OnlineTeamRaceHudManager());
             CustomHudRegistry.RegisterSceneManager("Team Race", id, new TeamRaceHudManager());
+            CustomHudRegistry.RegisterSceneManager("Last Man Standing", id, new RushHourHudManager()); //Gamemode is built off of Rush Hour so this works fine
 
             CustomHudRegistry.RegisterWeaponSprite("autopilot", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/AutoPilot.png")));
             CustomHudRegistry.RegisterWeaponSprite("cannon", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Cannon.png")));
@@ -76,46 +76,46 @@ namespace ClassLibrary1HUD
             CustomHudRegistry.RegisterWeaponSprite("emergencypack", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/EPack.png")));
             CustomHudRegistry.RegisterWeaponSprite("hellstorm", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Hellstorm.png")));
             CustomHudRegistry.RegisterWeaponSprite("hunter", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Hunter.png")));
+            //MISSILE SPRITES USED TO BE REGISTERED HERE, THIS HAS BEEN MOVED TO THE MENU SCRIPT SO THAT CHANGES TO MissileIconStyle NO LONGER REQUIRE A FULL GAME RESTART TO TAKE EFFECT
             //switch (VanillaPlusHUDOptions.ModMenuOptions.MissileIconStyle)
-            switch (ini.ReadValue("Weapon Icons", "MissileIconStyle_ID", VanillaPlusHUDOptions.ModMenuOptions.MissileIconStyle))
-            {
-                case 0:
-                    CustomHudRegistry.RegisterWeaponSprite("missile", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Missile.png")));
-                    break;
-                case 1:
-                    CustomHudRegistry.RegisterWeaponSprite("missile", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/MissileInscribedTriangle.png")));
-                    break;
-            }
+            //switch (ini.ReadValue("Weapon Icons", "MissileIconStyle_ID", VanillaPlusHUDOptions.ModMenuOptions.MissileIconStyle))
+            //{
+            //    case 0:
+            //        CustomHudRegistry.RegisterWeaponSprite("missile", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Missile.png")));
+            //        break;
+            //    case 1:
+            //        CustomHudRegistry.RegisterWeaponSprite("missile", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/MissileInscribedTriangle.png")));
+            //        break;
+            //}
             CustomHudRegistry.RegisterWeaponSprite("mines", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Mines.png")));
             CustomHudRegistry.RegisterWeaponSprite("plasma", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Plasma.png")));
             CustomHudRegistry.RegisterWeaponSprite("tremor", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Quake.png")));
+            //ROCKET SPRITES USED TO BE REGISTERED HERE, THIS HAS BEEN MOVED TO THE MENU SCRIPT SO THAT CHANGES TO RocketsIconStyle NO LONGER REQUIRE A FULL GAME RESTART TO TAKE EFFECT
             //switch (VanillaPlusHUDOptions.ModMenuOptions.RocketsIconStyle)
-            switch (ini.ReadValue("Weapon Icons", "RocketsIconStyle_ID", VanillaPlusHUDOptions.ModMenuOptions.RocketsIconStyle))
-            {
-                case 0:
-                    CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Rockets.png")));
-                    break;
-                case 1:
-                    CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/RocketsTrefoil.png")));
-                    break;
-                case 2:
-                    CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/RocketsTrefoilUp.png")));
-                    break;
-                case 3:
-                    CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/RocketsHorizontal.png")));
-                    break;
-                case 4:
-                    CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/RocketsVertical.png")));
-                    break;
-                case 5:
-                    CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/RocketsTetrahedronNet.png")));
-                    break;
-            }
-            
-            CustomHudRegistry.RegisterWeaponSprite("shield", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Shield.png")));
-            CustomHudRegistry.RegisterWeaponSprite("turbo", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Turbo.png")));
+            //switch (ini.ReadValue("Weapon Icons", "RocketsIconStyle_ID", VanillaPlusHUDOptions.ModMenuOptions.RocketsIconStyle))
+            //{
+            //    case 0:
+            //        CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Rockets.png")));
+            //        break;
+            //    case 1:
+            //        CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/RocketsTrefoil.png")));
+            //        break;
+            //    case 2:
+            //        CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/RocketsTrefoilUp.png")));
+            //        break;
+            //    case 3:
+            //        CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/RocketsHorizontal.png")));
+            //        break;
+            //    case 4:
+            //        CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/RocketsVertical.png")));
+            //        break;
+            //    case 5:
+            //        CustomHudRegistry.RegisterWeaponSprite("rockets", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/RocketsTetrahedronNet.png")));
+            //        break;
+            //}
 
-            ini.Close();
+            CustomHudRegistry.RegisterWeaponSprite("shield", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Shield.png")));
+            CustomHudRegistry.RegisterWeaponSprite("turbo", id, CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(modPath, "Weapons/Turbo.png")));            
         }
 
         public AudioClip LoadWavFile(string filePath)
@@ -253,26 +253,26 @@ namespace ClassLibrary1HUD
             }
 
             //RegisterHud<>(HudRegister.VanillaPlusHUD, "");
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceNameTags)
+            if (NgSettings.Hud.GetShipTagsMode() != EShipTagsMode.Off)
             {
                 RegisterInternalHud("NetworkNameTags"); //Nametags
             }
-            
+
             if (VanillaPlusHUDOptions.ModMenuOptions.RespawnDarkenerToggle)
             {
                 RegisterInternalHud("RespawnDarkener"); //Fade to black on respawn
             }
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceShieldBars)
+            if (NgSettings.Hud.GetShieldBarsInRacesEnabled() == true)
             {
                 RegisterInternalHud("Eliminator"); //Shield bars
             }
 
-            if (NgNetworkBase.CurrentNetwork != null || NgSettings.Hud.PositionBoardInSingleplayer == true)
+            if (NgSettings.Hud.GetPositionBoardEnabled() == true)
             {
                 RegisterInternalHud("NetworkPeerList"); //Positionboard on the right side of the screen
             }
-            
+
             RegisterInternalHud("KnockoutShipTracker"); //The position/lap progress tracker on the left side of the screen
             RegisterInternalHud("NotificationBuffer"); //Have to make my own
             RegisterInternalHud("WrongWayDisplay"); //Wrong Way indicator
@@ -418,7 +418,7 @@ namespace ClassLibrary1HUD
             RegisterInternalHud("NotificationBuffer"); //Have to make my own
             RegisterInternalHud("WrongWayDisplay"); //Wrong Way indicator
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceNameTags)
+            if (NgSettings.Hud.GetShipTagsMode() != EShipTagsMode.Off)
             {
                 RegisterInternalHud("NetworkNameTags"); //Nametags
             }
@@ -428,7 +428,7 @@ namespace ClassLibrary1HUD
                 RegisterInternalHud("RespawnDarkener"); //Fade to black on respawn
             }
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceShieldBars)
+            if (NgSettings.Hud.GetShieldBarsInRacesEnabled() == true)
             {
                 RegisterInternalHud("Eliminator"); //Shield bars
             }
@@ -613,12 +613,12 @@ namespace ClassLibrary1HUD
                 RegisterHud<Recharge_Sum>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Recharge Sum.prefab");
             }            
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceNameTags)
+            if (NgSettings.Hud.GetShipTagsMode() != EShipTagsMode.Off)
             {
                 RegisterInternalHud("NetworkNameTags"); //Nametags
             }
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceShieldBars)
+            if (NgSettings.Hud.GetShieldBarsInRacesEnabled() == true)
             {
                 RegisterInternalHud("Eliminator"); //Shield bars
             }
@@ -747,12 +747,12 @@ namespace ClassLibrary1HUD
                 RegisterHud<Overtake_Radar>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Overtake Radar.prefab");
             }
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceNameTags)
+            if (NgSettings.Hud.GetShipTagsMode() != EShipTagsMode.Off)
             {
                 RegisterInternalHud("NetworkNameTags"); //Nametags
             }
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceShieldBars)
+            if (NgSettings.Hud.GetShieldBarsInRacesEnabled() == true)
             {
                 RegisterInternalHud("Eliminator"); //Shield bars
             }
@@ -770,6 +770,7 @@ namespace ClassLibrary1HUD
                 RegisterInternalHud("NowPlaying"); //Internal Music Display
             }
 
+            RegisterInternalHud("KnockoutShipTracker"); //The position/lap progress tracker on the left side of the screen
             RegisterInternalHud("NotificationBuffer"); //Have to make my own
             RegisterInternalHud("WrongWayDisplay"); //Wrong Way indicator
 
@@ -800,7 +801,10 @@ namespace ClassLibrary1HUD
             RegisterHud<Thrust_Bar>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Thrust Bar.prefab");            
             RegisterHud<Energy_Bar>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Energy Bar.prefab");
             RegisterHud<Throttle_Bar>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Throttle Bar.prefab");
-            RegisterInternalHud("Eliminator"); //Shield bars
+            if (NgSettings.Hud.GetShieldBarsInRacesEnabled() == true)
+            {
+                RegisterInternalHud("Eliminator"); //Shield bars
+            }
             RegisterInternalHud("EliminatorScoreList");
             RegisterInternalHud("KnockoutShipTracker");
 
@@ -829,11 +833,11 @@ namespace ClassLibrary1HUD
                 RegisterHud<Damage_Flasher>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Damage Flasher.prefab");
             }
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceNameTags)
+            if (NgSettings.Hud.GetShipTagsMode() != EShipTagsMode.Off)
             {
                 RegisterInternalHud("NetworkNameTags"); //Nametags
             }
-                        
+
             RegisterHud<Camera_Rotation_Overrides_2280>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Rear View Mirror.prefab"); //Should be in every HudManager
             RegisterHud<Camera_Height_Adjustments>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Rear View Mirror.prefab"); //Should be in every HudManager
             RegisterHud<Extra_Warnings>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Extra Warnings.prefab"); //Needed for skip song backwards
@@ -880,7 +884,7 @@ namespace ClassLibrary1HUD
             RegisterInternalHud("KnockoutShipTracker");
             RegisterHud<Position_Counter>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Position Counter Field.prefab");
 
-            if (NgNetworkBase.CurrentNetwork != null || NgSettings.Hud.PositionBoardInSingleplayer == true)
+            if (NgSettings.Hud.GetPositionBoardEnabled() == true)
             {
                 RegisterInternalHud("NetworkPeerList"); //Positionboard on the right side of the screen
             }
@@ -943,12 +947,12 @@ namespace ClassLibrary1HUD
             RegisterHud<Camera_Height_Adjustments>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Rear View Mirror.prefab"); //Should be in every HudManager
             RegisterHud<Extra_Warnings>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Extra Warnings.prefab"); //Needed for skip song backwards
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceNameTags)
+            if (NgSettings.Hud.GetShipTagsMode() != EShipTagsMode.Off)
             {
                 RegisterInternalHud("NetworkNameTags"); //Nametags
             }
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceShieldBars)
+            if (NgSettings.Hud.GetShieldBarsInRacesEnabled() == true)
             {
                 RegisterInternalHud("Eliminator"); //Shield bars
             }
@@ -1135,12 +1139,12 @@ namespace ClassLibrary1HUD
                 RegisterHud<Relative_Time_Display>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Relative Time Display.prefab");
             }
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceNameTags)
+            if (NgSettings.Hud.GetShipTagsMode() != EShipTagsMode.Off)
             {
                 RegisterInternalHud("NetworkNameTags"); //Nametags
             }
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceShieldBars)
+            if (NgSettings.Hud.GetShieldBarsInRacesEnabled() == true)
             {
                 RegisterInternalHud("Eliminator"); //Shield bars
             }
@@ -1251,12 +1255,12 @@ namespace ClassLibrary1HUD
                 RegisterHud<Relative_Time_Display>(HudRegister.VanillaPlusHUD, "Assets/MYFOLDER/HUDs/Tutorial/Relative Time Display.prefab");
             }
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceNameTags)
+            if (NgSettings.Hud.GetShipTagsMode() != EShipTagsMode.Off)
             {
                 RegisterInternalHud("NetworkNameTags"); //Nametags
             }
 
-            if (VanillaPlusHUDOptions.ModMenuOptions.ForceShieldBars)
+            if (NgSettings.Hud.GetShieldBarsInRacesEnabled() == true)
             {
                 RegisterInternalHud("Eliminator"); //Shield bars
             }
@@ -1514,7 +1518,58 @@ namespace ClassLibrary1HUD
     {
         public Text Last_Attacker_Name;
         public ShipController Cached_Last_Attacker;
-        public string Cached_Ship_Name;
+        public string Previous_Raw_Name = "";
+        public string Current_Raw_Ship_Name;
+
+        public static string Close_Color_Tags(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return name;
+            }
+
+            int open = 0;
+            int i = 0;
+
+            while (i < name.Length)
+            {
+                int lt = name.IndexOf('<', i);
+                if (lt < 0)
+                {
+                    break;
+                }
+
+                if (string.Compare(name, lt, "<color=", 0, 7, StringComparison.OrdinalIgnoreCase) == 0)
+                {
+                    open++;
+                    i = lt + 7;
+                }
+                else if (string.Compare(name, lt, "</color>", 0, 8, StringComparison.OrdinalIgnoreCase) == 0)
+                {
+                    if (open > 0)
+                    {
+                        open--;
+                    }
+                    i = lt + 8;
+                }
+                else
+                {
+                    i = lt + 1;
+                }
+            }
+
+            if (open == 0)
+            {
+                return name; 
+            }
+
+            StringBuilder sb = new StringBuilder(name, name.Length + (open * 8));
+            for (int c = 0; c < open; c++)
+            {
+                sb.Append("</color>");
+            }
+            return sb.ToString();
+        }        
 
         public override void Start()
         {
@@ -1523,28 +1578,27 @@ namespace ClassLibrary1HUD
             Last_Attacker_Name = CustomComponents.GetById<Text>("LastAttackerName");
             Last_Attacker_Name.text = "";
             //Last_Attacker_Name.enabled = false;
-            Last_Attacker_Name.enabled = true;
+            Last_Attacker_Name.enabled = true;            
         }
 
         public override void Update()
         {
             base.Update();
 
-            //Last_Attacker_Name.enabled = true;
-
             Cached_Last_Attacker = TargetShip.LastAttacker;
             if (Cached_Last_Attacker != null)
             {
-                Cached_Ship_Name = Cached_Last_Attacker.ShipName;
+                Current_Raw_Ship_Name = Cached_Last_Attacker.ShipName;
             }
             else
             {
-                Cached_Ship_Name = "";
+                Current_Raw_Ship_Name = "";
             }
 
-            if (Last_Attacker_Name.text != Cached_Ship_Name)
+            if (Current_Raw_Ship_Name != Previous_Raw_Name)
             {
-                Last_Attacker_Name.text = Cached_Ship_Name;
+                Previous_Raw_Name = Current_Raw_Ship_Name;
+                Last_Attacker_Name.text = Close_Color_Tags(Current_Raw_Ship_Name);
             }
         }
     }
@@ -1568,6 +1622,7 @@ namespace ClassLibrary1HUD
         public Vector2 Recharge_Sum_Readout_Default_Position;
         public static readonly Vector2 Recharge_Sum_Lower_Middle_Adjust_Vector = new Vector2(0f, -232f);
         public static readonly Vector2 Recharge_Sum_Bottom_Adjust_Vector = new Vector2(0f, -528);
+        public Vector2 Shared_Offset;
 
         public string Track_Display_Name;
         public int Current_Section_Index;
@@ -1575,10 +1630,14 @@ namespace ClassLibrary1HUD
 
         public bool Has_Track_Restore;
         public bool Is_Escalation_Project = false;
+        public bool Is_Bonezone3 = false;
         public bool Is_In_Escalation_Project_Damage_Zone = false;
         public NgTrackData.Zones.DamageZone Escalation_Project_Damage_Zone;
         public int Track_Restore_Section;
         public float Track_Restore_Amount;
+        public float Bonezone3_Restore_Amount = 2f;
+        public float Shield_Effectiveness;
+        public float Event_Restores_Pending;
         public Coroutine Recharge_Sum_Routine_Handle;
         public static readonly WaitForSeconds CachedWaitForSeconds = new WaitForSeconds(1.5f);
 
@@ -1616,6 +1675,11 @@ namespace ClassLibrary1HUD
             {
                 Is_Escalation_Project = true;
                 Escalation_Project_Damage_Zone = FindObjectOfType<NgTrackData.Zones.DamageZone>();                
+            }
+
+            if (Track_Display_Name == "Bonezone 3 - Rainbone Road")
+            {
+                Is_Bonezone3 = true;
             }
 
             switch (Track_Display_Name)
@@ -1701,12 +1765,16 @@ namespace ClassLibrary1HUD
             switch (VanillaPlusHUDOptions.ModMenuOptions.RechargeSumPosition)
             {
                 case 1:
-                    Recharge_Sum_Readout.rectTransform.anchoredPosition = Recharge_Sum_Readout_Default_Position + Recharge_Sum_Lower_Middle_Adjust_Vector;
+                    Shared_Offset = Recharge_Sum_Lower_Middle_Adjust_Vector;
                     break;
                 case 2:
-                    Recharge_Sum_Readout.rectTransform.anchoredPosition = Recharge_Sum_Readout_Default_Position + Recharge_Sum_Bottom_Adjust_Vector;
+                    Shared_Offset = Recharge_Sum_Bottom_Adjust_Vector;
                     break;                
             }
+
+            Recharge_Sum_Readout.rectTransform.anchoredPosition = Recharge_Sum_Readout_Default_Position + Shared_Offset;
+
+            Shield_Effectiveness = TargetShip.Settings.DAMAGE_MULT;
 
             Instance = this;
         }
@@ -1776,6 +1844,27 @@ namespace ClassLibrary1HUD
                 Energy_Before_Recharge = TargetShip.ShieldIntegrity;
             }
 
+            if (Current_Shield_Integrity > Previous_Shield_Integrity && Is_Bonezone3 == true)
+            {
+                float increase = Current_Shield_Integrity - Previous_Shield_Integrity;
+                float unexplained = increase - Event_Restores_Pending;
+                Event_Restores_Pending = Mathf.Max(0f, Event_Restores_Pending - increase);
+
+                if (unexplained > 0.05f)
+                {
+                    if (TargetShip.IsShieldActivated && TargetShip.CurrentPickup is PickupAutopilot)
+                    {
+                        Bonezone3_Restore_Amount = 2f * Shield_Effectiveness * 0.5f;
+                    }
+                    else
+                    {
+                        Bonezone3_Restore_Amount = 2f * Shield_Effectiveness;
+                    }
+                    Register_Restore(Bonezone3_Restore_Amount);
+                    Start_Recharge_Sum();
+                }
+            }
+
             if (Is_In_Escalation_Project_Damage_Zone)
             {
                 if (TargetShip.IsShieldActivated && TargetShip.CurrentPickup is PickupAutopilot)
@@ -1808,7 +1897,11 @@ namespace ClassLibrary1HUD
                     Absorbed_While_In_Pitlane_Restore_Value += shieldRestored;
                 }
 
-                Register_Restore(shieldRestored);
+                float gain = Register_Restore(shieldRestored);
+                if (Is_Bonezone3)
+                {
+                    Event_Restores_Pending += gain;
+                }
                 Start_Recharge_Sum();
             }
         }
@@ -1822,7 +1915,11 @@ namespace ClassLibrary1HUD
                     Absorbed_While_In_Pitlane_Restore_Value += 25f;
                 }
 
-                Register_Restore(25f);
+                float gain = Register_Restore(25f);
+                if (Is_Bonezone3)
+                {
+                    Event_Restores_Pending += gain;
+                }
                 Start_Recharge_Sum();
             }
         }
@@ -1836,7 +1933,7 @@ namespace ClassLibrary1HUD
             }
         }
 
-        void Register_Restore(float amount)
+        float Register_Restore(float amount)
         {
             float gain = Mathf.Min(amount, (Mathf.Min((TargetShip.ShieldIntegrity + amount), 100f) - Previous_Shield_Integrity));
 
@@ -1853,6 +1950,8 @@ namespace ClassLibrary1HUD
             {
                 Non_Pitlane_Energy_Restore_Value = gain;
             }
+
+            return gain;
         }
 
         void Start_Recharge_Sum()
@@ -1965,6 +2064,7 @@ namespace ClassLibrary1HUD
         public static readonly Vector2 Pitlane_Indicator_Lower_Middle_Adjust_Vector = new Vector2(0f, -293f);
         public static readonly Vector2 Pitlane_Indicator_Bottom_Adjust_Vector = new Vector2(0f, -528f);
 
+        public Vector2 Shared_Offset;
 
         IEnumerator Pitlane_Indicator_Animation()
         {
@@ -2164,33 +2264,23 @@ namespace ClassLibrary1HUD
             switch (VanillaPlusHUDOptions.ModMenuOptions.PitlaneIndicatorPosition)
             {
                 case 1:
-                    Pitlane_Indicator_Field_Name.rectTransform.anchoredPosition = Pitlane_Indicator_Field_Name_Default_Position + Pitlane_Indicator_Top_Adjust_Vector;
-                    Left_Pitlane_Indicator_Arrow_1.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_1_Default_Position + Pitlane_Indicator_Top_Adjust_Vector;
-                    Left_Pitlane_Indicator_Arrow_2.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_2_Default_Position + Pitlane_Indicator_Top_Adjust_Vector;
-                    Left_Pitlane_Indicator_Arrow_3.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_3_Default_Position + Pitlane_Indicator_Top_Adjust_Vector;
-                    Right_Pitlane_Indicator_Arrow_1.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_1_Default_Position + Pitlane_Indicator_Top_Adjust_Vector;
-                    Right_Pitlane_Indicator_Arrow_2.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_2_Default_Position + Pitlane_Indicator_Top_Adjust_Vector;
-                    Right_Pitlane_Indicator_Arrow_3.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_3_Default_Position + Pitlane_Indicator_Top_Adjust_Vector;
+                    Shared_Offset = Pitlane_Indicator_Top_Adjust_Vector;                    
                     break;
                 case 2:
-                    Pitlane_Indicator_Field_Name.rectTransform.anchoredPosition = Pitlane_Indicator_Field_Name_Default_Position + Pitlane_Indicator_Lower_Middle_Adjust_Vector;
-                    Left_Pitlane_Indicator_Arrow_1.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_1_Default_Position + Pitlane_Indicator_Lower_Middle_Adjust_Vector;
-                    Left_Pitlane_Indicator_Arrow_2.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_2_Default_Position + Pitlane_Indicator_Lower_Middle_Adjust_Vector;
-                    Left_Pitlane_Indicator_Arrow_3.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_3_Default_Position + Pitlane_Indicator_Lower_Middle_Adjust_Vector;
-                    Right_Pitlane_Indicator_Arrow_1.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_1_Default_Position + Pitlane_Indicator_Lower_Middle_Adjust_Vector;
-                    Right_Pitlane_Indicator_Arrow_2.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_2_Default_Position + Pitlane_Indicator_Lower_Middle_Adjust_Vector;
-                    Right_Pitlane_Indicator_Arrow_3.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_3_Default_Position + Pitlane_Indicator_Lower_Middle_Adjust_Vector;
+                    Shared_Offset = Pitlane_Indicator_Lower_Middle_Adjust_Vector;                    
                     break;
                 case 3:
-                    Pitlane_Indicator_Field_Name.rectTransform.anchoredPosition = Pitlane_Indicator_Field_Name_Default_Position + Pitlane_Indicator_Bottom_Adjust_Vector;
-                    Left_Pitlane_Indicator_Arrow_1.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_1_Default_Position + Pitlane_Indicator_Bottom_Adjust_Vector;
-                    Left_Pitlane_Indicator_Arrow_2.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_2_Default_Position + Pitlane_Indicator_Bottom_Adjust_Vector;
-                    Left_Pitlane_Indicator_Arrow_3.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_3_Default_Position + Pitlane_Indicator_Bottom_Adjust_Vector;
-                    Right_Pitlane_Indicator_Arrow_1.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_1_Default_Position + Pitlane_Indicator_Bottom_Adjust_Vector;
-                    Right_Pitlane_Indicator_Arrow_2.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_2_Default_Position + Pitlane_Indicator_Bottom_Adjust_Vector;
-                    Right_Pitlane_Indicator_Arrow_3.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_3_Default_Position + Pitlane_Indicator_Bottom_Adjust_Vector;
+                    Shared_Offset = Pitlane_Indicator_Bottom_Adjust_Vector;                    
                     break;
             }
+
+            Pitlane_Indicator_Field_Name.rectTransform.anchoredPosition = Pitlane_Indicator_Field_Name_Default_Position + Shared_Offset;
+            Left_Pitlane_Indicator_Arrow_1.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_1_Default_Position + Shared_Offset;
+            Left_Pitlane_Indicator_Arrow_2.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_2_Default_Position + Shared_Offset;
+            Left_Pitlane_Indicator_Arrow_3.rectTransform.anchoredPosition = Left_Pitlane_Indicator_Arrow_3_Default_Position + Shared_Offset;
+            Right_Pitlane_Indicator_Arrow_1.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_1_Default_Position + Shared_Offset;
+            Right_Pitlane_Indicator_Arrow_2.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_2_Default_Position + Shared_Offset;
+            Right_Pitlane_Indicator_Arrow_3.rectTransform.anchoredPosition = Right_Pitlane_Indicator_Arrow_3_Default_Position + Shared_Offset;
 
             Left_Pitlane_Arrows = new Image[] { Left_Pitlane_Indicator_Arrow_1, Left_Pitlane_Indicator_Arrow_2, Left_Pitlane_Indicator_Arrow_3 };
             Right_Pitlane_Arrows = new Image[] { Right_Pitlane_Indicator_Arrow_1, Right_Pitlane_Indicator_Arrow_2, Right_Pitlane_Indicator_Arrow_3 };
@@ -4250,7 +4340,32 @@ namespace ClassLibrary1HUD
         public static readonly int[] Highway35 = { 608, 109, 113 }; //DUMMY DATA
         public static readonly int[] Interlagos_Futuristic = { 1122, 127, 131 }; //DUMMY DATA
         public static readonly int[] Project_2 = { 218, 137, 139 }; //DUMMY DATA
-        public static readonly int[] Rally = { 113, 114, 115, 116, 117, 191, 192, 193, 194, 195, 196, 197, 217, 218, 219, 220, 221, 222, 223, 224, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 281, 282, 283, 284, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323 };
+        public static readonly int[] Rally = { 113, 114, 115, 116, 117, 190, 191, 192, 193, 194, 195, 196, 197, 216, 217, 218, 219, 220, 221, 222, 223, 224, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 281, 282, 283, 284, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323 };
+        public static readonly int[] Lemnis_8 = { 250, 251, 271, 272, 273 };
+        public static readonly int[] Lemnis_8_Reverse = { 249, 250, 270, 271, 272 };
+        public static readonly int[] Asymptura = { 301, 302, 326, 327, 328 };
+        public static readonly int[] Asymptura_Reverse = { 301, 302, 326, 327, 328 };
+        public static readonly int[] Synclyne_IX = { 64, 65, 66, 525, 551 };
+        public static readonly int[] Synclyne_IX_Reverse = { -1, -23, 453, 454, 455 };
+        public static readonly int[] Dymetriq = { 497, 527 };
+        public static readonly int[] Dymetriq_Reverse = { 494, 524 };
+        public static readonly int[] Cinocuit = { 363, 364, 392, 393, 394 };
+        public static readonly int[] Cinocuit_Reverse = { 364, 365, 393, 394, 395 };
+        public static readonly int[] Intrelaez = { 276, 277, 278, 293, 294, 295, 296, 297, 298, 299, 300, 301, 456, 457, 485, 486, 487 };
+        public static readonly int[] Intrelaez_Reverse = { 142, 143, 144, 151, 152, 153, 172, 173, 174, 175, 455, 484, 485, 486 };
+        public static readonly int[] Blue_District = { 108, 109, 205, 206, 339, 582, 589, 616 };
+        public static readonly int[] Blue_District_Reverse = { 5, 249, 307, 308, 309, 310, 311, 312, 382, 383, 384, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 593, 0 };
+        public static readonly int[] Virgo = { 115, 116, 387, 388, -604, -605, -618, -619 };
+        public static readonly int[] POD_Alderon = { 161, 162, 163, 177, 231, 232, 233, 234, 235, 236, 242, 243, 244, 245, 246, 247, 248, 272, 310, -335, -340 };
+        public static readonly int[] POD_Azthec = { 103, 104, 105, 119, 120, 202, 203, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222 };
+        public static readonly int[] POD_Bank = { 6, 7, 8, 41, 42, 43, 62, 63, 64, 89, 95, 96, 97, 101, 141, 142, 166, 167, 168, 179, 180, 181 };
+        public static readonly int[] POD_Canyon = { 254, 255, 256, 262, 263, 264, 265, 266, 267, 268, 269, 276, 277, 278, 279, 349 };
+        public static readonly int[] POD_Cocoon = { 204, 205, 206, 248, 249, 250 };
+        public static readonly int[] POD_HQ = { 108, 132 };
+        public static readonly int[] POD_Lake = { 11, 12, 13, 14, 19, 20, 21, 22, 105, 129, 130, 131, 147, 148, 149, 157, 158, 159, 200, 201 };
+        public static readonly int[] POD_Mine = { 68, 69, 82, 192, 230, 231, 232, 233, 234, 235, 236, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 289, 290, 291, 292, 293, 294, 295, 336, 374, 380, 381, 382, 383, 384, 385, 386 };
+        public static readonly int[] POD_Parking = { 25, 26, 27, 28, 29, 30, 31, 32, 88, 120, 121, 122, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 217, 220, 230, 231, 232, 233 };
+        public static readonly int[] POD_Special = { 2, 3, 4, 15, 16, 17, 42, 43, 44, 45, 73, 74, 75, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 239, 240, 241, 242, 243, 247, 248, 249, 250, 251, 252, 253, -106, -107, -108, -109, -110, -111, -112, -113, -114 };
 
         public bool Needs_Jump_Flags_Set_To_Normal_Boolean;
         public bool Use_Track_Creator_Defined_Jump_Flags;
@@ -5308,6 +5423,81 @@ namespace ClassLibrary1HUD
 
                 case "Rally":
                     return Rally;
+
+                case "Lemnis 8":
+                    return Lemnis_8;
+
+                case "Lemnis 8 Reverse":
+                    return Lemnis_8_Reverse;
+
+                case "Asymptura":
+                    return Asymptura;
+
+                case "Asymptura Reverse":
+                    return Asymptura_Reverse;
+
+                case "Synclyne IX":
+                    return Synclyne_IX;
+
+                case "Synclyne IX Reverse":
+                    return Synclyne_IX_Reverse;
+
+                case "Dymetriq":
+                    return Dymetriq;
+
+                case "Dymetriq Reverse":
+                    return Dymetriq_Reverse;
+
+                case "Cinocuit":
+                    return Cinocuit;
+
+                case "Cinocuit Reverse":
+                    return Cinocuit_Reverse;
+
+                case "Intrelaez":
+                    return Intrelaez;
+
+                case "Intrelaez Reverse":
+                    return Intrelaez_Reverse;
+
+                case "Blue District":
+                    return Blue_District;
+
+                case "Blue District Reverse":
+                    return Blue_District_Reverse;
+
+                case "Virgo":
+                    return Virgo;
+
+                case "(POD) Alderon":
+                    return POD_Alderon;
+
+                case "(POD) Azthec":
+                    return POD_Azthec;
+
+                case "(POD) Bank":
+                    return POD_Bank;
+
+                case "(POD) Canyon":
+                    return POD_Canyon;
+
+                case "(POD) Cocoon":
+                    return POD_Cocoon;
+
+                case "(POD) HQ":
+                    return POD_HQ;
+
+                case "(POD) Lake":
+                    return POD_Lake;
+
+                case "(POD) Mine":
+                    return POD_Mine;
+
+                case "(POD) Parking":
+                    return POD_Parking;
+
+                case "(POD) Special":
+                    return POD_Special;
             }
         }
 
@@ -5709,7 +5899,9 @@ namespace ClassLibrary1HUD
         public bool Is_Valid_Gamemode;
         public bool Race_Gamemode_Is_Applicable;
         public bool Continue_Applying_Camera_Adjustments;
-        public Gamemode Current_Gamemode;        
+        public bool Allow_Camera_Adjustments;
+        public bool Is_Last_Man_Standing;
+        public Gamemode Current_Gamemode;
 
         public bool Bonnet_Mesh;
         public bool Nosecam_Mesh;
@@ -5794,9 +5986,14 @@ namespace ClassLibrary1HUD
 
             Cached_ShipCamera = TargetShip.CamSim;
             Current_Gamemode = RaceManager.CurrentGamemode;
+
             Is_Networked_Race_Event = (RaceManager.Instance.RaceContext == ERaceContext.Multiplayer);
             Race_Gamemode_Is_Applicable = (Is_Networked_Race_Event == true && Current_Gamemode is GmRace);
             Is_Valid_Gamemode = (!(Current_Gamemode is GmRace) && !(Current_Gamemode is GmTimeTrial) && !(Current_Gamemode is GmSpeedLap) && !(Current_Gamemode is GmSurvival) && !(Current_Gamemode is GmStunt));
+
+            Continue_Applying_Camera_Adjustments = (Race_Gamemode_Is_Applicable == true || Is_Valid_Gamemode == true);
+
+            Is_Last_Man_Standing = RaceManager.CurrentGamemode != null && RaceManager.CurrentGamemode.GetType().FullName == "LastManStanding.LastManStandingGamemode";
         }
 
         public void Set_Cockpit_Meshes_Enabled(bool state)
@@ -5849,10 +6046,11 @@ namespace ClassLibrary1HUD
             
             Camera_Mode = Cached_ShipCamera.CameraMode;
             Event_Finished = TargetShip.FinishedEvent;
-            Permanently_Eliminated = TargetShip.IsEliminatedPermanently;
-            Continue_Applying_Camera_Adjustments = (Race_Gamemode_Is_Applicable == true || Is_Valid_Gamemode == true);
+            Permanently_Eliminated = (TargetShip.IsEliminatedPermanently && Is_Last_Man_Standing == false); //This exception is here because Last Man Standing implements its own spectator mode which uses the actual ship camera modules (except cockpit) so the adjustments should continue being applied
 
-            if (Permanently_Eliminated == false && ((Camera_Mode == 2 && !Event_Finished) || (Camera_Mode == 2 && Event_Finished && Continue_Applying_Camera_Adjustments == true)))
+            Allow_Camera_Adjustments = (Permanently_Eliminated == false && (!Event_Finished || Continue_Applying_Camera_Adjustments == true));
+
+            if (Camera_Mode == 2 && Allow_Camera_Adjustments == true)
             {
                 Bonnet_Mesh = VanillaPlusHUDOptions.ModMenuOptions.CanopyMeshAdjustment == 0 && !Cached_ShipCamera.LookingBehind;                
 
@@ -5890,7 +6088,7 @@ namespace ClassLibrary1HUD
                     MainHullMesh.enabled = Bonnet_Mesh; //BONNETCAM MESH AND HIDDEN MESH
                 }
             }
-            else if (Permanently_Eliminated == false && ((Camera_Mode == 3 && !Event_Finished) || (Camera_Mode == 3 && Event_Finished && Continue_Applying_Camera_Adjustments == true)))
+            else if (Camera_Mode == 3 && Allow_Camera_Adjustments == true)
             {
                 Nosecam_Mesh = VanillaPlusHUDOptions.ModMenuOptions.CockpitMeshAdjustment == 0 && !Cached_ShipCamera.LookingBehind;                
 

@@ -46,10 +46,11 @@ namespace VanillaPlusHUDOptions
 
         //private string _settingsIni;
         private string _configPath;
+        public string MOD_PATH;
 
         public static bool WeaponMirrorPositionSwap;
-        public static bool ForceShieldBars;
-        public static bool ForceNameTags;
+        //public static bool ForceShieldBars;
+        //public static bool ForceNameTags;
         public static bool MultiplayerCountdownEndSound;
 
         //public static bool MusicDisplayStyle;
@@ -178,6 +179,7 @@ namespace VanillaPlusHUDOptions
         public override void OnRegistered(string ModLocation)
         {
             _configPath = Path.Combine(ModLocation, "config.ini");
+            MOD_PATH = ModLocation;
 
             RegisterSettings();
 
@@ -207,27 +209,27 @@ namespace VanillaPlusHUDOptions
                     WeaponMirrorPositionSwap = selector.ToBool();
                 });
 
-            ModOptions.RegisterOption<NgBoxSelector>(false, ModID, SelectorCategory0, "ForceShieldBars_ID",
-                selector =>
-                {
-                    selector.Configure("Force Shield Bars", "Whether to force shield bars.",
-                        ForceShieldBars, EBooleanDisplayType.EnabledDisabled);
-                },
-                selector =>
-                {
-                    ForceShieldBars = selector.ToBool();
-                });
+            //ModOptions.RegisterOption<NgBoxSelector>(false, ModID, SelectorCategory0, "ForceShieldBars_ID",
+            //    selector =>
+            //    {
+            //        selector.Configure("Force Shield Bars", "Whether to force shield bars.",
+            //            ForceShieldBars, EBooleanDisplayType.EnabledDisabled);
+            //    },
+            //    selector =>
+            //    {
+            //        ForceShieldBars = selector.ToBool();
+            //    });
 
-            ModOptions.RegisterOption<NgBoxSelector>(false, ModID, SelectorCategory0, "ForceNameTags_ID",
-                selector =>
-                {
-                    selector.Configure("Force Name Tags", "Whether to force name tags.",
-                        ForceNameTags, EBooleanDisplayType.EnabledDisabled);
-                },
-                selector =>
-                {
-                    ForceNameTags = selector.ToBool();
-                });
+            //ModOptions.RegisterOption<NgBoxSelector>(false, ModID, SelectorCategory0, "ForceNameTags_ID",
+            //    selector =>
+            //    {
+            //        selector.Configure("Force Name Tags", "Whether to force name tags.",
+            //            ForceNameTags, EBooleanDisplayType.EnabledDisabled);
+            //    },
+            //    selector =>
+            //    {
+            //        ForceNameTags = selector.ToBool();
+            //    });
 
             ModOptions.RegisterOption<NgBoxSelector>(false, ModID, SelectorCategory0, "MultiplayerCountdownEndSound_ID",
                 selector =>
@@ -1019,8 +1021,8 @@ namespace VanillaPlusHUDOptions
             ini.Open(_configPath);
 
             WeaponMirrorPositionSwap = ini.ReadValue(SelectorCategory0, "WeaponMirrorPositionSwap_ID", WeaponMirrorPositionSwap);
-            ForceShieldBars = ini.ReadValue(SelectorCategory0, "ForceShieldBars_ID", ForceShieldBars);
-            ForceNameTags = ini.ReadValue(SelectorCategory0, "ForceNameTags_ID", ForceNameTags);
+            //ForceShieldBars = ini.ReadValue(SelectorCategory0, "ForceShieldBars_ID", ForceShieldBars);
+            //ForceNameTags = ini.ReadValue(SelectorCategory0, "ForceNameTags_ID", ForceNameTags);
             MultiplayerCountdownEndSound = ini.ReadValue(SelectorCategory0, "MultiplayerCountdownEndSound_ID", MultiplayerCountdownEndSound);
             RespawnDarkenerToggle = ini.ReadValue(SelectorCategory0, "RespawnDarkenerToggle_ID", RespawnDarkenerToggle);
             CannonFirerateOverride = ini.ReadValue(SelectorCategory0, "CannonFirerateOverride_ID", CannonFirerateOverride);
@@ -1031,6 +1033,38 @@ namespace VanillaPlusHUDOptions
 
             MissileIconStyle = ini.ReadValue(SelectorCategory2, "MissileIconStyle_ID", MissileIconStyle);
             RocketsIconStyle = ini.ReadValue(SelectorCategory2, "RocketsIconStyle_ID", RocketsIconStyle);
+
+            switch (MissileIconStyle)
+            {
+                case 0:
+                    CustomHudRegistry.RegisterWeaponSprite("missile", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/Missile.png")));
+                    break;
+                case 1:
+                    CustomHudRegistry.RegisterWeaponSprite("missile", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/MissileInscribedTriangle.png")));
+                    break;
+            }
+
+            switch (RocketsIconStyle)
+            {
+                case 0:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/Rockets.png")));
+                    break;
+                case 1:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/RocketsTrefoil.png")));
+                    break;
+                case 2:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/RocketsTrefoilUp.png")));
+                    break;
+                case 3:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/RocketsHorizontal.png")));
+                    break;
+                case 4:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/RocketsVertical.png")));
+                    break;
+                case 5:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/RocketsTetrahedronNet.png")));
+                    break;
+            }
 
             RearViewMirror2159 = ini.ReadValue(SelectorCategory3, "RearViewMirror2159_ID", RearViewMirror2159);
             RearViewMirror2280 = ini.ReadValue(SelectorCategory3, "RearViewMirror2280_ID", RearViewMirror2280);
@@ -1111,8 +1145,8 @@ namespace VanillaPlusHUDOptions
             ini.Open(_configPath);
 
             ini.WriteValue(SelectorCategory0, "WeaponMirrorPositionSwap_ID", WeaponMirrorPositionSwap);
-            ini.WriteValue(SelectorCategory0, "ForceShieldBars_ID", ForceShieldBars);
-            ini.WriteValue(SelectorCategory0, "ForceNameTags_ID", ForceNameTags);
+            //ini.WriteValue(SelectorCategory0, "ForceShieldBars_ID", ForceShieldBars);
+            //ini.WriteValue(SelectorCategory0, "ForceNameTags_ID", ForceNameTags);
             ini.WriteValue(SelectorCategory0, "MultiplayerCountdownEndSound_ID", MultiplayerCountdownEndSound);
             ini.WriteValue(SelectorCategory0, "RespawnDarkenerToggle_ID", RespawnDarkenerToggle);
             ini.WriteValue(SelectorCategory0, "CannonFirerateOverride_ID", CannonFirerateOverride);
@@ -1123,6 +1157,38 @@ namespace VanillaPlusHUDOptions
 
             ini.WriteValue(SelectorCategory2, "MissileIconStyle_ID", MissileIconStyle);
             ini.WriteValue(SelectorCategory2, "RocketsIconStyle_ID", RocketsIconStyle);
+
+            switch (ini.ReadValue("Weapon Icons", "MissileIconStyle_ID", MissileIconStyle))
+            {
+                case 0:
+                    CustomHudRegistry.RegisterWeaponSprite("missile", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/Missile.png")));
+                    break;
+                case 1:
+                    CustomHudRegistry.RegisterWeaponSprite("missile", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/MissileInscribedTriangle.png")));
+                    break;
+            }
+
+            switch (ini.ReadValue("Weapon Icons", "RocketsIconStyle_ID", RocketsIconStyle))
+            {
+                case 0:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/Rockets.png")));
+                    break;
+                case 1:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/RocketsTrefoil.png")));
+                    break;
+                case 2:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/RocketsTrefoilUp.png")));
+                    break;
+                case 3:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/RocketsHorizontal.png")));
+                    break;
+                case 4:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/RocketsVertical.png")));
+                    break;
+                case 5:
+                    CustomHudRegistry.RegisterWeaponSprite("rockets", "VanillaPlus", CustomHudRegistry.LoadSpriteFromDisk(Path.Combine(MOD_PATH, "Weapons/RocketsTetrahedronNet.png")));
+                    break;
+            }
 
             ini.WriteValue(SelectorCategory3, "RearViewMirror2159_ID", RearViewMirror2159);
             ini.WriteValue(SelectorCategory3, "RearViewMirror2280_ID", RearViewMirror2280);
