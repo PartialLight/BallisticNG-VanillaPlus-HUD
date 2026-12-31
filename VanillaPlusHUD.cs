@@ -45,7 +45,7 @@ namespace ClassLibrary1HUD
 
         public override void OnRegistered(string modPath)
         {
-            DebugConsole.Log($"<color=#ABF3CD>[VanillaPlusHUD Version 1.1.2]</color> MD5 hash: {CodeModLoader.ActiveMods.Find(x => x.Name == id).DllMd5.ToUpper()}");
+            DebugConsole.Log($"<color=#ABF3CD>[VanillaPlusHUD Version 1.1.2.1]</color> MD5 hash: {CodeModLoader.ActiveMods.Find(x => x.Name == id).DllMd5.ToUpper()}");
 
             NgNetworkBase.OnNetworkStart += ConnectToLobby;
             End_Beep = LoadWavFile((modPath + "/Audio/mpcountdownend.wav"));
@@ -1521,15 +1521,57 @@ namespace ClassLibrary1HUD
         public string Previous_Raw_Name = "";
         public string Current_Raw_Ship_Name;
 
-        public static string Close_Color_Tags(string name)
+        public const int Tag_Color = 0;
+        public const int Tag_Bold = 1;
+        public const int Tag_Italic = 2;
+        public const int Tag_Size = 3;
+
+        public static bool Tag_At(string s, int pos, string tag)
+        {
+            return string.Compare(s, pos, tag, 0, tag.Length, StringComparison.OrdinalIgnoreCase) == 0;
+        }
+
+        public static void Pop_Tag(List<int> stack, int kind)
+        {
+            for (int k = stack.Count - 1; k >= 0; k--)
+            {
+                if (stack[k] == kind)
+                {
+                    stack.RemoveAt(k);
+                    return;
+                }
+            }
+        }
+
+        public static bool Is_Hex_Color(string s, int from, int to)
+        {
+            int len = to - from;
+            if (len != 3 && len != 4 && len != 6 && len != 8)
+            {
+                return false;
+            }
+            for (int k = from; k < to; k++)
+            {
+                char ch = s[k];
+                if (!((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F')))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public static string Close_Rich_Tags(string name)
         {
             if (string.IsNullOrEmpty(name))
             {
                 return name;
             }
 
-            int open = 0;
+            List<int> stack = new List<int>();
+            StringBuilder sb = null;
             int i = 0;
+            int copied = 0;
 
             while (i < name.Length)
             {
@@ -1539,18 +1581,81 @@ namespace ClassLibrary1HUD
                     break;
                 }
 
-                if (string.Compare(name, lt, "<color=", 0, 7, StringComparison.OrdinalIgnoreCase) == 0)
+                if (Tag_At(name, lt, "<color="))
                 {
-                    open++;
+                    stack.Add(Tag_Color);
                     i = lt + 7;
                 }
-                else if (string.Compare(name, lt, "</color>", 0, 8, StringComparison.OrdinalIgnoreCase) == 0)
+                else if (Tag_At(name, lt, "</color>"))
                 {
-                    if (open > 0)
-                    {
-                        open--;
-                    }
+                    Pop_Tag(stack, Tag_Color);
                     i = lt + 8;
+                }
+                else if (Tag_At(name, lt, "<b>"))
+                {
+                    stack.Add(Tag_Bold);
+                    i = lt + 3;
+                }
+                else if (Tag_At(name, lt, "</b>"))
+                {
+                    Pop_Tag(stack, Tag_Bold);
+                    i = lt + 4;
+                }
+                else if (Tag_At(name, lt, "<i>"))
+                {
+                    stack.Add(Tag_Italic);
+                    i = lt + 3;
+                }
+                else if (Tag_At(name, lt, "</i>"))
+                {
+                    Pop_Tag(stack, Tag_Italic);
+                    i = lt + 4;
+                }
+                else if (Tag_At(name, lt, "</size>"))
+                {
+                    Pop_Tag(stack, Tag_Size);
+                    i = lt + 7;
+                }
+                else if (Tag_At(name, lt, "<size="))
+                {
+                    //only <size=NN> (plain integer) counts, Text shows the other forms literally
+                    int d = lt + 6;
+                    while (d < name.Length && name[d] >= '0' && name[d] <= '9')
+                    {
+                        d++;
+                    }
+                    if (d > lt + 6 && d < name.Length && name[d] == '>')
+                    {
+                        stack.Add(Tag_Size);
+                        i = d + 1;
+                    }
+                    else
+                    {
+                        i = lt + 1;
+                    }
+                }
+                else if (lt + 1 < name.Length && name[lt + 1] == '#')
+                {
+                    //<#RRGGBB> shorthand, rewritten to <color=#RRGGBB>
+                    int gt = name.IndexOf('>', lt + 2);
+                    if (gt > lt + 2 && Is_Hex_Color(name, lt + 2, gt))
+                    {
+                        if (sb == null)
+                        {
+                            sb = new StringBuilder(name.Length + 16);
+                        }
+                        sb.Append(name, copied, lt - copied);
+                        sb.Append("<color=#");
+                        sb.Append(name, lt + 2, gt - (lt + 2));
+                        sb.Append('>');
+                        copied = gt + 1;
+                        stack.Add(Tag_Color);
+                        i = gt + 1;
+                    }
+                    else
+                    {
+                        i = lt + 1;
+                    }
                 }
                 else
                 {
@@ -1558,18 +1663,32 @@ namespace ClassLibrary1HUD
                 }
             }
 
-            if (open == 0)
+            if (sb == null)
             {
-                return name; 
+                if (stack.Count == 0)
+                {
+                    return name;
+                }
+                sb = new StringBuilder(name, name.Length + (stack.Count * 8));
+            }
+            else
+            {
+                sb.Append(name, copied, name.Length - copied);
             }
 
-            StringBuilder sb = new StringBuilder(name, name.Length + (open * 8));
-            for (int c = 0; c < open; c++)
+            //close the most recently opened tags first
+            for (int c = stack.Count - 1; c >= 0; c--)
             {
-                sb.Append("</color>");
+                switch (stack[c])
+                {
+                    case Tag_Color: sb.Append("</color>"); break;
+                    case Tag_Bold: sb.Append("</b>"); break;
+                    case Tag_Italic: sb.Append("</i>"); break;
+                    case Tag_Size: sb.Append("</size>"); break;
+                }
             }
             return sb.ToString();
-        }        
+        }
 
         public override void Start()
         {
@@ -1598,7 +1717,7 @@ namespace ClassLibrary1HUD
             if (Current_Raw_Ship_Name != Previous_Raw_Name)
             {
                 Previous_Raw_Name = Current_Raw_Ship_Name;
-                Last_Attacker_Name.text = Close_Color_Tags(Current_Raw_Ship_Name);
+                Last_Attacker_Name.text = Close_Rich_Tags(Current_Raw_Ship_Name);
             }
         }
     }
@@ -2079,6 +2198,14 @@ namespace ClassLibrary1HUD
             Arrow_2_Start_Position = Pitlane_Start_Positions[1];
             Arrow_3_Start_Position = Pitlane_Start_Positions[2];
 
+            Arrow_1.rectTransform.anchoredPosition = Arrow_1_Start_Position;
+            Arrow_2.rectTransform.anchoredPosition = Arrow_2_Start_Position;
+            Arrow_3.rectTransform.anchoredPosition = Arrow_3_Start_Position;
+
+            Arrow_1.enabled = false;
+            Arrow_2.enabled = false;
+            Arrow_3.enabled = false;
+
             Arrow_Shift_Vector = new Vector2(21f * Pitlane_Side, 0);            
 
             while (Elapsed_Time <= Pitlane_Indicator_Animation_Duration)
@@ -2217,11 +2344,7 @@ namespace ClassLibrary1HUD
             Arrow_1.enabled = false;
             Arrow_2.enabled = false;
             Arrow_3.enabled = false;
-            Pitlane_Indicator_Field_Name.enabled = false;
-
-            Arrow_1.rectTransform.anchoredPosition = Arrow_1_Start_Position;
-            Arrow_2.rectTransform.anchoredPosition = Arrow_2_Start_Position;
-            Arrow_3.rectTransform.anchoredPosition = Arrow_3_Start_Position;
+            Pitlane_Indicator_Field_Name.enabled = false;            
         }
 
         public override void Start()
@@ -2718,8 +2841,8 @@ namespace ClassLibrary1HUD
                 
         public float Speedpad_Counter_Current_Speedpad_Time_2280;
         public float Speedpad_Counter_Previous_Speedpad_Time_2280;
-        public float Speedpad_Counter_Current_Boost_Acceleration;
-        public float Speedpad_Counter_Previous_Boost_Acceleration;
+        public int Speedpad_Counter_Current_Boost_Level;
+        public int Speedpad_Counter_Previous_Boost_Level;
         public float Speedpad_Counter_2280;
         public string Speedpad_Counter_Units_String;
         public bool Zero_Out_Speedpad_Counter;
@@ -2738,6 +2861,8 @@ namespace ClassLibrary1HUD
         public Vector2 Shared_Offset;
 
         public ShipSim Cached_ShipSim;
+
+        public static readonly string[] Boost_Acceleration_Strings_2159 = {"", "+4", "+8", "+12"};
 
         public override void Start()
         {
@@ -2812,26 +2937,31 @@ namespace ClassLibrary1HUD
             }
             else
             {
-                Speedpad_Counter_Current_Boost_Acceleration = TargetShip.BoostAcceleration;
+                Speedpad_Counter_Current_Boost_Level = TargetShip.BoostLevel;
 
-                if (Speedpad_Counter_Current_Boost_Acceleration > Speedpad_Counter_Previous_Boost_Acceleration)
+                if (Speedpad_Counter_Current_Boost_Level >= Boost_Acceleration_Strings_2159.Length)
                 {
-                    Zero_Out_Speedpad_Counter = false;
-                    Speedpad_Counter_Units_String = Speedpad_Counter_Current_Boost_Acceleration.ToString("+0");
+                    Speedpad_Counter_Current_Boost_Level = Boost_Acceleration_Strings_2159.Length - 1; //No idea if any custom ships implement true speedpad stacking above the normal limit so this is here to cover that just in case
                 }
 
-                if (Speedpad_Counter_Current_Boost_Acceleration == 0f)
+                if (Speedpad_Counter_Current_Boost_Level > Speedpad_Counter_Previous_Boost_Level)
+                {
+                    Zero_Out_Speedpad_Counter = false;
+                    Speedpad_Counter_Units_String = Boost_Acceleration_Strings_2159[Speedpad_Counter_Current_Boost_Level];
+                }
+
+                if (Speedpad_Counter_Current_Boost_Level == 0)
                 {
                     Zero_Out_Speedpad_Counter = true;
                     Speedpad_Counter_Units_String = "";
                 }
 
-                if (Speedpad_Counter_Current_Boost_Acceleration != Speedpad_Counter_Previous_Boost_Acceleration)
+                if (Speedpad_Counter_Current_Boost_Level != Speedpad_Counter_Previous_Boost_Level)
                 {
-                    Speedpad_Counter_Image.fillAmount = Speedpad_Counter_Current_Boost_Acceleration / 12f;
+                    Speedpad_Counter_Image.fillAmount = Speedpad_Counter_Current_Boost_Level / 3f;
                 }
 
-                Speedpad_Counter_Previous_Boost_Acceleration = Speedpad_Counter_Current_Boost_Acceleration;
+                Speedpad_Counter_Previous_Boost_Level = Speedpad_Counter_Current_Boost_Level;
             }
 
             if (Zero_Out_Speedpad_Counter == true && VanillaPlusHUDOptions.ModMenuOptions.SpeedPadCounterVisibility == 1)
@@ -4357,15 +4487,15 @@ namespace ClassLibrary1HUD
         public static readonly int[] Blue_District_Reverse = { 5, 249, 307, 308, 309, 310, 311, 312, 382, 383, 384, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 593, 0 };
         public static readonly int[] Virgo = { 115, 116, 387, 388, -604, -605, -618, -619 };
         public static readonly int[] POD_Alderon = { 161, 162, 163, 177, 231, 232, 233, 234, 235, 236, 242, 243, 244, 245, 246, 247, 248, 272, 310, -335, -340 };
-        public static readonly int[] POD_Azthec = { 103, 104, 105, 119, 120, 202, 203, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222 };
+        public static readonly int[] POD_Azthec = { 103, 104, 105, 119, 120, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 176, 177, 178, 186, 202, 203, 204, 205, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222 };
         public static readonly int[] POD_Bank = { 6, 7, 8, 41, 42, 43, 62, 63, 64, 89, 95, 96, 97, 101, 141, 142, 166, 167, 168, 179, 180, 181 };
         public static readonly int[] POD_Canyon = { 254, 255, 256, 262, 263, 264, 265, 266, 267, 268, 269, 276, 277, 278, 279, 349 };
-        public static readonly int[] POD_Cocoon = { 204, 205, 206, 248, 249, 250 };
+        public static readonly int[] POD_Cocoon = { 63, 64, 65, 66, 67, 68, 128, 129, 130, 204, 205, 206, 248, 249, 250, 302, 303, 380, 381, 382, 383, 384, 385, 390, 391, 392, 393, };
         public static readonly int[] POD_HQ = { 108, 132 };
         public static readonly int[] POD_Lake = { 11, 12, 13, 14, 19, 20, 21, 22, 105, 129, 130, 131, 147, 148, 149, 157, 158, 159, 200, 201 };
         public static readonly int[] POD_Mine = { 68, 69, 82, 192, 230, 231, 232, 233, 234, 235, 236, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 289, 290, 291, 292, 293, 294, 295, 336, 374, 380, 381, 382, 383, 384, 385, 386 };
         public static readonly int[] POD_Parking = { 25, 26, 27, 28, 29, 30, 31, 32, 88, 120, 121, 122, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 217, 220, 230, 231, 232, 233 };
-        public static readonly int[] POD_Special = { 2, 3, 4, 15, 16, 17, 42, 43, 44, 45, 73, 74, 75, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 239, 240, 241, 242, 243, 247, 248, 249, 250, 251, 252, 253, -106, -107, -108, -109, -110, -111, -112, -113, -114 };
+        public static readonly int[] POD_Special = { 2, 3, 4, 15, 16, 17, 42, 43, 44, 45, 73, 74, 75, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 239, 240, 241, 242, 243, 247, 248, 249, 250, 251, 252, 253, -106, -107, -108, -109, -110, -111, -112, -113, -114 };
 
         public bool Needs_Jump_Flags_Set_To_Normal_Boolean;
         public bool Use_Track_Creator_Defined_Jump_Flags;
@@ -5503,7 +5633,7 @@ namespace ClassLibrary1HUD
 
         public override void Start()
         {
-            base.Start();            
+            base.Start();
 
             //Has_Left_Jump_And_Is_Grounded_Boolean = true;
             Physics_Mode = Cheats.IntFromPhysicsMod(); //0 = 2159, 1 = 2280, 2 = Floorhugger            
@@ -6190,7 +6320,7 @@ namespace ClassLibrary1HUD
             //Reset to default position
             else
             {                
-                MainHullMesh.enabled = true;
+                MainHullMesh.enabled = !((Camera_Mode == 0 || Camera_Mode == 1) && Cached_ShipCamera.LookingBehind);
                 Set_Cockpit_Meshes_Enabled(false);
                 Shield_Transform.localPosition = Vector3.zero;
                 Hull_Transform.localPosition = MainHullMesh_Initial_Local_Position;
